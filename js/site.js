@@ -72,7 +72,7 @@
       '<p class="card-motion">' + escapeHtml(item.motion) + "</p>" +
       "<h3><a href=\"fidget.html#" + item.id + '">' + escapeHtml(item.name) + "</a></h3>" +
       "<p>" + escapeHtml(item.summary) + "</p>" +
-      '<a class="text-link" href="fidget.html#' + item.id + '">Details</a>' +
+      '<a class="text-link" href="order.html?design=' + item.id + '">Choose this fidget</a>' +
       "</div></article>"
     );
   }
@@ -192,8 +192,8 @@
           item.motion,
           title,
           item.summary,
-          "request.html?design=" + item.id,
-          "Request this design"
+          "order.html?design=" + item.id,
+          "Choose this fidget"
         ) +
         '<section class="section" id="movement"><div class="wrap"><div class="reading">' +
         "<h2>The movement</h2>" +
@@ -201,11 +201,9 @@
         escapeHtml(item.movement) +
         "</p>" +
         '<div class="detail-block">' +
-        "<h2>Material</h2>" +
-        "<p>" +
-        escapeHtml(window.FIDGET_MATERIAL_NOTE || "") +
-        "</p>" +
-        '<p class="inline-links"><a class="text-link" href="request.html?design=help">Help me choose</a></p>' +
+        "<h2>Donation requests</h2>" +
+        "<p>Adults can request a donated fidget separately from purchasing.</p>" +
+        '<p class="inline-links"><a class="text-link" href="request.html?design=' + item.id + '">Request a donated fidget</a></p>' +
         "</div></div></div></section>" +
         '<section class="section sand-ground"><div class="wrap"><h2>Other fidgets</h2><ul class="more-list">' +
         others +
@@ -219,34 +217,49 @@
     });
   }
 
-  var form = document.getElementById("request-form");
-  if (!form) return;
-
-  var designSelect = document.getElementById("design");
-  if (designSelect) {
-    var current = designSelect.value;
+  function populateDesigns(select) {
     catalog.forEach(function (item) {
       var option = document.createElement("option");
       option.value = item.id;
       option.textContent = item.name + " — " + item.motion;
-      designSelect.appendChild(option);
+      select.appendChild(option);
     });
-    var params = new URLSearchParams(location.search);
-    var requested = params.get("design") || current;
-    if (requested && Array.prototype.some.call(designSelect.options, function (option) { return option.value === requested; })) {
-      designSelect.value = requested;
-    }
+    var requested = new URLSearchParams(location.search).get("design");
+    if (findFidget(requested)) select.value = requested;
   }
 
-  var colorSelect = document.getElementById("color");
-  if (colorSelect && window.FIDGET_COLORS) {
-    window.FIDGET_COLORS.forEach(function (color) {
-      var option = document.createElement("option");
-      option.value = color.id;
-      option.textContent = color.label;
-      colorSelect.appendChild(option);
-    });
+  var orderSelect = document.getElementById("order-design");
+  if (orderSelect) {
+    populateDesigns(orderSelect);
+    orderSelect.disabled = false;
+    var orderSummary = document.getElementById("order-summary");
+    var showOrderSummary = function () {
+      var item = findFidget(orderSelect.value);
+      orderSummary.textContent = item ? item.summary : "";
+      orderSummary.hidden = !item;
+    };
+    orderSelect.addEventListener("change", showOrderSummary);
+    showOrderSummary();
   }
+
+  var form = document.getElementById("request-form");
+  if (!form) return;
+
+  populateDesigns(document.getElementById("design"));
+  var roleSelect = document.getElementById("relationship");
+  var organizationInput = document.getElementById("organization");
+
+  function isOrganization(role) {
+    return role === "school-classroom" || role === "youth-community-program";
+  }
+
+  function syncOrganization() {
+    var relevant = isOrganization(roleSelect.value);
+    organizationInput.required = relevant;
+    organizationInput.disabled = !relevant;
+  }
+  roleSelect.addEventListener("change", syncOrganization);
+  syncOrganization();
 
   var banner = document.getElementById("form-banner");
   var endpoint = (config.formEndpoint || "").trim();
@@ -254,26 +267,12 @@
     banner.hidden = false;
     if (!endpoint) {
       banner.innerHTML =
-        "<strong>This form cannot send a request yet.</strong> An adult-managed inbox is not connected. You can read the questions, but nothing you type is stored or delivered. Please don’t add medical details.";
+        "<strong>This donation form cannot send a request yet.</strong> An adult-managed inbox is not connected. Answers are not stored or delivered.";
     } else {
       banner.innerHTML =
-        "<strong>A request is not a reservation.</strong> The project will follow up about availability. No delivery date is promised. Please don’t include diagnoses, medical records, or a street address.";
+        "<strong>A donation request is not a reservation.</strong> An adult will follow up about availability. Please leave out children’s personal information.";
     }
   }
-
-  var typeRadios = form.querySelectorAll('input[name="requestType"]');
-  var quantityNote = document.getElementById("quantity-note");
-  var syncQuantityNote = function () {
-    var type = form.querySelector('input[name="requestType"]:checked');
-    var org = type && type.value === "organization";
-    if (!quantityNote) return;
-    quantityNote.required = !!org;
-    quantityNote.setAttribute("aria-required", org ? "true" : "false");
-  };
-  typeRadios.forEach(function (radio) {
-    radio.addEventListener("change", syncQuantityNote);
-  });
-  syncQuantityNote();
 
   var alertBox = document.getElementById("form-alert");
   var confirmation = document.getElementById("request-confirmation");
@@ -317,7 +316,6 @@
     "state",
     "quantity",
     "quantity-note",
-    "design",
     "movement-note",
     "contact-permission"
   ];
@@ -329,28 +327,19 @@
     fields.forEach(function (id) {
       setError(id, "");
     });
-    var requestTypeError = document.getElementById("request-type-error");
-    if (requestTypeError) {
-      requestTypeError.hidden = true;
-      requestTypeError.textContent = "";
-    }
-
     var data = {
       requesterName: valueOf("requester-name"),
       email: valueOf("email"),
       relationship: valueOf("relationship"),
-      organization: valueOf("organization"),
+      organization: isOrganization(roleSelect.value) ? valueOf("organization") : "",
       city: valueOf("city"),
       state: valueOf("state"),
       quantity: valueOf("quantity"),
       quantityNote: valueOf("quantity-note"),
       design: valueOf("design"),
-      color: valueOf("color"),
       movementNote: valueOf("movement-note"),
-      alreadyHasFidget: (form.querySelector('input[name="alreadyHas"]:checked') || {}).value || "",
       contactPermission: document.getElementById("contact-permission").checked
     };
-    var requestType = (form.querySelector('input[name="requestType"]:checked') || {}).value || "";
     var firstInvalid = null;
 
     function fail(id, message) {
@@ -361,27 +350,27 @@
     if (!data.requesterName) fail("requester-name", "Enter your name.");
     if (!data.email) fail("email", "Enter an email address.");
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) fail("email", "Enter an email address with a name and a domain.");
-    if (!data.relationship) fail("relationship", "Enter your relationship to the recipient, or your role.");
+    if (data.relationship !== "parent-caregiver" && !isOrganization(data.relationship)) {
+      fail("relationship", "Choose your role as the adult requester.");
+    }
+    if (isOrganization(data.relationship) && !data.organization) {
+      fail("organization", "Enter the name of the school or organization.");
+    }
     if (!data.city) fail("city", "Enter a city.");
     if (!data.state || data.state.length < 2) fail("state", "Enter a state, or DC.");
-    if (!requestType) {
-      if (requestTypeError) {
-        requestTypeError.hidden = false;
-        requestTypeError.textContent = "Choose an individual request or a care organization.";
-      }
-      if (!firstInvalid) firstInvalid = document.getElementById("type-individual");
-    }
     var quantity = Number(data.quantity);
     if (!data.quantity || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
       fail("quantity", "Enter a whole number from 1 to 99.");
     }
-    if (requestType === "organization" && !data.quantityNote) {
-      fail("quantity-note", "Add a short explanation for an organization request.");
+    if (data.relationship === "parent-caregiver" && quantity > 1) {
+      fail("quantity", "Enter one fidget for an individual family request.");
     }
-    if (!data.design) fail("design", "Choose a design, or choose Help me choose.");
+    if (!data.quantityNote) {
+      fail("quantity-note", "Briefly describe how the fidgets would be used and distributed.");
+    }
     if (!data.contactPermission) fail("contact-permission", "Permission to contact you is required before a request can be sent.");
 
-    if (firstInvalid || (requestTypeError && !requestTypeError.hidden)) {
+    if (firstInvalid) {
       showAlert("Some required answers are missing. Nothing was sent.");
       if (firstInvalid) firstInvalid.focus();
       return;
@@ -415,13 +404,10 @@
       organization: data.organization,
       city: data.city,
       state: data.state,
-      requestType: requestType,
       quantity: quantity,
       quantityNote: data.quantityNote,
       design: data.design,
-      color: data.color,
       movementNote: data.movementNote,
-      alreadyHasFidget: data.alreadyHasFidget,
       contactPermission: true,
       submittedAt: new Date().toISOString()
     };
@@ -455,7 +441,7 @@
       .catch(function () {
         sending = false;
         submitButton.disabled = false;
-        submitButton.textContent = "Send request";
+        submitButton.textContent = "Send donation request";
         showAlert("The request was not sent. The inbox did not confirm it. You can try again.");
         if (alertBox) alertBox.focus();
       })
@@ -463,6 +449,8 @@
         window.clearTimeout(timer);
       });
   });
+
+  submitButton.disabled = false;
 
   function valueOf(id) {
     var field = document.getElementById(id);

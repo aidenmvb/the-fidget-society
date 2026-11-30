@@ -128,17 +128,4 @@
       credit: "AI illustration."
     }
   };
-
-  root.FIDGET_COLORS = [
-    { id: "", label: "No preference" },
-    { id: "sand", label: "Sand" },
-    { id: "sage", label: "Sage" },
-    { id: "terracotta", label: "Terracotta" },
-    { id: "slate", label: "Slate" },
-    { id: "honey", label: "Honey" },
-    { id: "olive", label: "Olive" }
-  ];
-
-  root.FIDGET_MATERIAL_NOTE =
-    "Ask about the material when you request a design.";
 })(window);

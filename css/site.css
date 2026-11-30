@@ -344,6 +344,10 @@ body:not(.no-hero) .site-header:not(.is-solid) :focus-visible {
   margin-top: 1.5rem;
 }
 
+.hero-actions .btn {
+  margin-top: 0;
+}
+
 .hero-credit {
   margin-top: 1.15rem;
   font-family: var(--mono);

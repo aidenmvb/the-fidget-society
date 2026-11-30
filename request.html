@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Request a fidget — The Fidget Society</title>
-  <meta name="description" content="Request a free fidget from The Fidget Society. The form tells you if it cannot send yet.">
+  <title>Request a donated fidget — The Fidget Society</title>
+  <meta name="description" content="Adults can request donated fidgets for a child, school, classroom, or community program.">
   <meta name="theme-color" content="#1a1612">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/site.css?v=21">
+  <link rel="stylesheet" href="css/site.css?v=22">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -16,10 +16,10 @@
       <a class="brand" href="index.html">The Fidget Society</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Primary">
-        <a href="fidgets.html">The fidgets</a>
-        <a href="how.html">How it works</a>
+        <a href="fidgets.html">Shop the fidgets</a>
+        <a href="how.html">How giving works</a>
         <a href="about.html">Our story</a>
-        <a class="btn" href="request.html" aria-current="page">Request a fidget</a>
+        <a class="btn" href="request.html" aria-current="page">Request a donated fidget</a>
       </nav>
     </div>
   </header>
@@ -30,9 +30,9 @@
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-copy">
         <div class="wrap">
-          <p class="eyebrow">Request</p>
-          <h1 id="hero-title">Start with<br>a note.</h1>
-          <p class="hero-support">Tell us a little about who the fidget is for.</p>
+          <p class="eyebrow">Donation requests</p>
+          <h1 id="hero-title">Request a<br> donated fidget.</h1>
+          <p class="hero-support">Adults can request one for their own child or apply on behalf of a school, classroom, youth program, or community program.</p>
           <a class="btn" href="#request-form">Go to the form</a>
           <p class="hero-credit">AI illustration.</p>
         </div>
@@ -43,23 +43,23 @@
       <div class="wrap request-layout">
         <aside class="request-aside">
           <h2>Before you send</h2>
-          <p>The project is small. A request does not hold a fidget or set a date. We’ll follow up about what’s possible.</p>
-          <p>Please don’t include a diagnosis, medical records, or a street address. <a class="text-link" href="privacy.html">Privacy</a></p>
+          <p>We plan to start with small pilot donations. Adults consider access to suitable fidgets, the number of children a request can reach, design suitability, available production, and practical delivery. Requests are not automatically first-come, first-served.</p>
+          <p>Only adults should submit. Please leave out children’s names, birth dates, diagnoses, medical records, photographs, financial documents, and street addresses. <a class="text-link" href="privacy.html">Privacy</a></p>
         </aside>
         <div class="form-shell">
-          <div class="banner" id="form-banner" hidden></div>
+          <div class="banner" id="form-banner"><strong>This donation form cannot send a request yet.</strong> An adult-managed inbox is not connected. Answers are not stored or delivered.</div>
           <div class="banner alert" id="form-alert" role="alert" tabindex="-1" hidden></div>
 
           <div class="confirmation" id="request-confirmation" role="status" tabindex="-1" hidden>
             <h2>Request received.</h2>
-            <p>Your request was received. The project will follow up about availability. Sending a request does not reserve a fidget or set a delivery date.</p>
+            <p>Your donation request was received. An adult will follow up about what may be possible. Sending a request does not reserve a fidget or set a delivery date.</p>
             <p class="inline-links"><a class="text-link" href="fidgets.html">Back to the fidgets</a></p>
           </div>
 
           <form id="request-form" method="post" action="request.html" novalidate>
             <div class="form-grid">
               <div class="field">
-                <label for="requester-name">Your name <span class="req">Required</span></label>
+                <label for="requester-name">Adult requester’s name <span class="req">Required</span></label>
                 <input id="requester-name" name="requesterName" type="text" autocomplete="name" required aria-describedby="requester-name-error">
                 <p class="error" id="requester-name-error" hidden></p>
               </div>
@@ -71,15 +71,20 @@
               </div>
 
               <div class="field">
-                <label for="relationship">Relationship to the recipient, or your role <span class="req">Required</span></label>
-                <input id="relationship" name="relationship" type="text" required aria-describedby="relationship-hint relationship-error">
-                <p class="hint" id="relationship-hint">For example: daughter, caregiver, or activities director.</p>
+                <label for="relationship">Your role <span class="req">Required</span></label>
+                <select id="relationship" name="relationship" required aria-describedby="relationship-error">
+                  <option value="">Choose one</option>
+                  <option value="parent-caregiver">Parent or caregiver applying for my child</option>
+                  <option value="school-classroom">Adult applying for a school or classroom</option>
+                  <option value="youth-community-program">Adult applying for a youth or community program</option>
+                </select>
                 <p class="error" id="relationship-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="organization">Organization <span class="fine">Optional</span></label>
-                <input id="organization" name="organization" type="text" autocomplete="organization">
+                <label for="organization">Organization name <span class="fine">If applying for a group</span></label>
+                <input id="organization" name="organization" type="text" autocomplete="organization" aria-describedby="organization-error">
+                <p class="error" id="organization-error" hidden></p>
               </div>
 
               <div class="field">
@@ -95,58 +100,32 @@
                 <p class="error" id="state-error" hidden></p>
               </div>
 
-              <fieldset class="choice">
-                <legend>Is this for one person or a care organization? <span class="req">Required</span></legend>
-                <div class="choice-row">
-                  <label for="type-individual"><input id="type-individual" type="radio" name="requestType" value="individual" required> One person</label>
-                  <label for="type-organization"><input id="type-organization" type="radio" name="requestType" value="organization"> A care organization</label>
-                </div>
-                <p class="error" id="request-type-error" hidden></p>
-              </fieldset>
-
               <div class="field">
-                <label for="quantity">Quantity <span class="req">Required</span></label>
+                <label for="quantity">Number requested <span class="req">Required</span></label>
                 <input id="quantity" name="quantity" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" required aria-describedby="quantity-hint quantity-error">
-                <p class="hint" id="quantity-hint">One is the usual request. A care home can ask for a few and explain below.</p>
+                <p class="hint" id="quantity-hint">Families may request one fidget for their own child. School and program requests can be for more than one.</p>
                 <p class="error" id="quantity-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="quantity-note">If this is for a care organization, explain the request</label>
-                <textarea id="quantity-note" name="quantityNote" aria-describedby="quantity-note-hint quantity-note-error"></textarea>
-                <p class="hint" id="quantity-note-hint">Say who the fidgets are for in general terms. Please don’t include diagnoses or medical records.</p>
+                <label for="quantity-note">How would the fidgets be used and distributed? <span class="req">Required</span></label>
+                <textarea id="quantity-note" name="quantityNote" required maxlength="1000" aria-describedby="quantity-note-hint quantity-note-error"></textarea>
+                <p class="hint" id="quantity-note-hint">Briefly describe who would use them in general terms and how they would receive them. Leave out children’s personal information.</p>
                 <p class="error" id="quantity-note-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="design">Preferred design <span class="req">Required</span></label>
-                <select id="design" name="design" required aria-describedby="design-error">
-                  <option value="">Choose one</option>
-                  <option value="help">Help me choose</option>
+                <label for="design">Preferred design <span class="fine">Optional</span></label>
+                <select id="design" name="design">
+                  <option value="">No preference</option>
                 </select>
-                <p class="error" id="design-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="color">Preferred color <span class="fine">Optional</span></label>
-                <select id="color" name="color" aria-describedby="color-hint"></select>
-                <p class="hint" id="color-hint">A color depends on the filament on hand. It may not be available.</p>
-              </div>
-
-              <div class="field">
-                <label for="movement-note">What kinds of hand movements or textures does the person enjoy? <span class="fine">Optional</span></label>
+                <label for="movement-note">Preferred movements or textures <span class="fine">Optional</span></label>
                 <textarea id="movement-note" name="movementNote" maxlength="1000" aria-describedby="movement-hint"></textarea>
-                <p class="hint" id="movement-hint">Please don’t include sensitive medical information, a full name, or a diagnosis.</p>
+                <p class="hint" id="movement-hint">For example, turning gears or folding blocks.</p>
               </div>
-
-              <fieldset class="choice">
-                <legend>Do they already have a suitable fidget? <span class="fine">Optional</span></legend>
-                <div class="choice-row">
-                  <label for="has-yes"><input id="has-yes" type="radio" name="alreadyHas" value="yes"> Yes</label>
-                  <label for="has-no"><input id="has-no" type="radio" name="alreadyHas" value="no"> No</label>
-                  <label for="has-unsure"><input id="has-unsure" type="radio" name="alreadyHas" value="unsure"> Not sure</label>
-                </div>
-              </fieldset>
 
               <div class="field">
                 <label for="contact-permission"><input id="contact-permission" name="contactPermission" type="checkbox" required> An adult helping with The Fidget Society may contact me about this request. <span class="req">Required</span></label>
@@ -159,13 +138,13 @@
               </div>
 
               <div class="form-actions">
-                <button class="btn" id="send-request" type="submit">Send request</button>
+                <button class="btn" id="send-request" type="submit" disabled>Send donation request</button>
                 <a class="text-link" href="privacy.html">Privacy</a>
               </div>
             </div>
           </form>
           <noscript>
-            <p class="callout">This form cannot send a request without JavaScript, and no inbox is connected. Nothing is stored if the button does not stay on this page.</p>
+            <p class="callout">JavaScript is required to send a donation request.</p>
           </noscript>
         </div>
       </div>
@@ -176,21 +155,21 @@
     <div class="wrap footer-inner">
       <div>
         <p class="footer-name">The Fidget Society</p>
-        <p>A Lemonade Society project in Bethesda, Maryland. Fidgets are given, never sold.</p>
+        <p>Hendrik’s family-supported project in Bethesda, Maryland. Buy one. Give one.</p>
       </div>
       <nav aria-label="Footer">
-        <a href="fidgets.html">The fidgets</a>
-        <a href="how.html">How it works</a>
+        <a href="fidgets.html">Shop the fidgets</a>
+        <a href="how.html">How giving works</a>
         <a href="about.html">Our story</a>
-        <a href="request.html">Request a fidget</a>
+        <a href="request.html">Request a donated fidget</a>
         <a href="privacy.html">Privacy</a>
         <a href="https://www.liteararysociety.org/the-lemonade-society">The Lemonade Society</a>
       </nav>
       <p class="footer-note">Comfort objects for restless hands. Not medical devices.</p>
     </div>
   </footer>
-  <script src="js/catalog.js?v=24"></script>
+  <script src="js/catalog.js?v=25"></script>
   <script src="js/config.js"></script>
-  <script src="js/site.js?v=24"></script>
+  <script src="js/site.js?v=25"></script>
 </body>
 </html>
